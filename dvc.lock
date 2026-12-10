@@ -55,8 +55,8 @@ stages:
       size: 146752
     - path: data/features/preprocessor.joblib
       hash: md5
-      md5: 54a28d5ed8f91e4b395450bddf9ca287
-      size: 6972
+      md5: d76dda8b0b47d0771abdf7a3ce278f76
+      size: 7132
     - path: data/features/y_test.npy
       hash: md5
       md5: d06ae33ef20bb6d6d665dfca0bdc0f7b
@@ -78,20 +78,20 @@ stages:
       size: 2656
     - path: src/train.py
       hash: md5
-      md5: 42e24d34cda2e748dbbe706deafa9e46
-      size: 932
+      md5: b8fa3107e6c458ac02fa451fa9045d00
+      size: 1559
     params:
       params.yaml:
         train:
-          n_estimators: 200
+          n_estimators: 500
           max_depth: 10
-          min_samples_split: 2
+          min_samples_split: 4
           random_state: 42
     outs:
     - path: models/model.joblib
       hash: md5
-      md5: 9aa2bd3fe440a582d940ef946bf97b81
-      size: 2363281
+      md5: 22665be5ede7ee0cb56e43405b5ad21e
+      size: 5037777
   evaluate:
     cmd: python src/evaluate.py
     deps:
@@ -105,14 +105,14 @@ stages:
       size: 760
     - path: models/model.joblib
       hash: md5
-      md5: 9aa2bd3fe440a582d940ef946bf97b81
-      size: 2363281
+      md5: 22665be5ede7ee0cb56e43405b5ad21e
+      size: 5037777
     - path: src/evaluate.py
       hash: md5
-      md5: 68c4a589429c0dd6cb324483049b22f9
-      size: 887
+      md5: a0a61b005a5afee1732deeff1c329cdc
+      size: 1589
     outs:
     - path: reports/metrics.json
       hash: md5
-      md5: 1b91f8ce5345138e90a4204124b46e4a
+      md5: e371fb4a4cea98550a42a967f8150933
       size: 95
