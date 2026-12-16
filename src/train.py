@@ -1,14 +1,11 @@
-
 from pathlib import Path
 
 import joblib
 import numpy as np
 import yaml
-import mlflow
-
 from sklearn.ensemble import RandomForestRegressor
 
-from tracking import tracking_run, log_trained_model
+from tracking import log_trained_model, tracking_run
 
 
 def main():

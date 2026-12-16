@@ -1,0 +1,92 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  checks:
+    name: Линтер и тесты
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Установка uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Окружение строго из uv.lock
+        run: uv sync --locked --all-groups
+
+      - name: Проверка стиля
+        run: |
+          uv run ruff check src tests
+          uv run ruff format --check src tests
+
+      - name: Тесты
+        run: uv run pytest -q
+
+  pipeline:
+    name: DVC pipeline и метрики
+    runs-on: ubuntu-latest
+    needs: checks
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.DAGSHUB_TOKEN }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.DAGSHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Установка uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Установка окружения
+        run: uv sync --locked --all-groups
+
+      - name: Получение данных
+        run: uv run dvc pull
+
+      - name: Запуск пайплайна
+        run: uv run dvc repro
+
+      - name: Проверка актуальности пайплайна
+        run: |
+          uv run dvc status
+          uv run dvc repro
+
+      - name: Метрики в сводку запуска
+        run: |
+          {
+            echo "### Метрики модели"
+            echo '```json'
+            cat reports/metrics.json
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Комментарий с метриками к Pull Request
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const metrics = fs.readFileSync('reports/metrics.json', 'utf8');
+            const body = [
+              '**Метрики модели после `dvc repro`:**',
+              '```json',
+              metrics,
+              '```'
+            ].join('\n');
+
+            await github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body
+            });
