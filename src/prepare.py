@@ -2,7 +2,10 @@ from pathlib import Path
 
 import pandas as pd
 import yaml
+from pandera.errors import SchemaErrors
 from sklearn.model_selection import train_test_split
+
+from src.schema import validate_raw
 
 
 def main():
@@ -15,11 +18,15 @@ def main():
 
     df = pd.read_csv(input_path, sep=";")
 
-    if "G3" not in df.columns:
-        raise ValueError("Target column G3 is missing")
-
     if df.empty:
         raise ValueError("Dataset is empty")
+
+    try:
+        df = validate_raw(df)
+    except SchemaErrors as error:
+        print("Обнаружены нарушения схемы исходных данных:")
+        print(error.failure_cases.to_string(index=False))
+        raise
 
     train_df, test_df = train_test_split(
         df,

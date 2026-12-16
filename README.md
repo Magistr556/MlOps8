@@ -184,3 +184,36 @@ train:
 ├── uv.lock
 └── README.md
 ```
+
+
+## Лабораторная работа №3 — тесты, валидация данных и CI
+
+В проект добавлены:
+- схема исходных данных Student Performance на Pandera;
+- проверка данных в начале этапа `prepare`;
+- модуль предсказаний `src/predict.py`, использующий тот же преобразователь признаков;
+- HTTP API на FastAPI: `GET /health` и `POST /predict`;
+- автоматические тесты для подготовки признаков, схемы, предсказаний и API;
+- GitHub Actions: установка зависимостей по `uv.lock`, Ruff, pytest, DVC pipeline и публикация метрик.
+
+### Проверки локально
+
+```bash
+uv sync --locked --all-groups
+uv run ruff check src tests
+uv run ruff format --check src tests
+uv run pytest -v
+dvc pull
+dvc repro
+dvc status
+```
+
+### HTTP API
+
+Для локального запуска:
+
+```bash
+uv run uvicorn src.api:app --host 127.0.0.1 --port 8000
+```
+
+Проверка доступности: `GET /health`. Получение прогноза: `POST /predict` с JSON-объектом, содержащим массив `records`.
